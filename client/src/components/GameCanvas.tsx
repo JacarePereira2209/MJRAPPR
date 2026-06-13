@@ -658,7 +658,7 @@ export default function GameCanvas() {
   const kareAlarmActiveRef = useRef<boolean>(false);
   const kareAlarmAudioRef = useRef<HTMLAudioElement | null>(null);
   const kareAlarmPlayCountRef = useRef<number>(0);
-  const smokeClouds = useRef<{x:number,y:number,width:number,height:number,speed:number,active:boolean,cached:HTMLCanvasElement}[]>([]);
+  const smokeClouds = useRef<{x:number,y:number,width:number,height:number,speed:number,active:boolean,dying:boolean,dieStart:number,cached:HTMLCanvasElement}[]>([]);
   const kareBlasts = useRef<{x:number,y:number,width:number,height:number,active:boolean}[]>([]);
   const lastSmokeSpawnTime = useRef<number>(0);
   const lastKareBlastTime = useRef<number>(0);
@@ -2755,13 +2755,20 @@ export default function GameCanvas() {
             height: ch + pad * 2,
             speed: 2.5 + Math.random() * 1.2,
             active: true,
+            dying: false,
+            dieStart: 0,
             cached: offscreen,
           });
           lastSmokeSpawnTime.current = timestamp;
         }
 
         // Update clouds
+        const FADE_MS = 420;
         smokeClouds.current.forEach(cloud => {
+          if (cloud.dying) {
+            if (timestamp - cloud.dieStart >= FADE_MS) cloud.active = false;
+            return; // no movement or collision while fading
+          }
           cloud.y += cloud.speed;
           if (cloud.y > canvas.height + 60) cloud.active = false;
 
@@ -2771,7 +2778,8 @@ export default function GameCanvas() {
               cloud.x + cloud.width > playerState.current.x &&
               cloud.y < playerState.current.y + playerState.current.height &&
               cloud.y + cloud.height > playerState.current.y) {
-            cloud.active = false;
+            cloud.dying = true;
+            cloud.dieStart = timestamp;
             playSound(lifeHitSound);
             setLives(() => { endGame(); return 0; });
           }
@@ -2784,13 +2792,14 @@ export default function GameCanvas() {
 
           // Blast destroys smoke clouds, ignores enemies
           smokeClouds.current.forEach(cloud => {
-            if (blast.active && cloud.active &&
+            if (blast.active && cloud.active && !cloud.dying &&
                 blast.x < cloud.x + cloud.width &&
                 blast.x + blast.width > cloud.x &&
                 blast.y < cloud.y + cloud.height &&
                 blast.y + blast.height > cloud.y) {
               blast.active = false;
-              cloud.active = false;
+              cloud.dying = true;
+              cloud.dieStart = timestamp;
             }
           });
         });
@@ -3536,7 +3545,12 @@ export default function GameCanvas() {
 
       // Draw Smoke Clouds (DESAJUSTADOS_KARE) — pre-rendered, zero blur cost per frame
       smokeClouds.current.forEach(cloud => {
+        if (cloud.dying) {
+          const t = Math.min(1, (timestamp - cloud.dieStart) / 420);
+          ctx.globalAlpha = 1 - t;
+        }
         ctx.drawImage(cloud.cached, cloud.x, cloud.y);
+        if (cloud.dying) ctx.globalAlpha = 1;
       });
 
       // Draw Kare Blasts (F key)
