@@ -2715,15 +2715,15 @@ export default function GameCanvas() {
       // --- Smoke Clouds (DESAJUSTADOS_KARE only, after alarm triggers) ---
       if (currentLevel === 'DESAJUSTADOS_KARE') {
         // Spawn a new cloud every 4-7 seconds, only when alarm is active
-        if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 4000 + Math.random() * 3000) {
-          const cw = 340 + Math.random() * 180;
-          const ch = 210 + Math.random() * 90;
+        if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 12000 + Math.random() * 8000) {
+          const cw = 600 + Math.random() * 300;
+          const ch = 180 + Math.random() * 70;
           smokeClouds.current.push({
             x: Math.random() * (canvas.width - cw),
             y: -ch,
             width: cw,
             height: ch,
-            speed: 0.55 + Math.random() * 0.35,
+            speed: 2.5 + Math.random() * 1.2,
             active: true
           });
           lastSmokeSpawnTime.current = timestamp;
