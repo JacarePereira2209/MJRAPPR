@@ -2718,37 +2718,35 @@ export default function GameCanvas() {
         if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 9000) {
           const cw = 600 + Math.random() * 300;
           const ch = 320 + Math.random() * 100;
-          const pad = 80;
-          // Pre-render cloud once into an offscreen canvas
+          const pad = 10;
+          // Pre-render cloud once — no blur, overlapping soft circles
           const offscreen = document.createElement('canvas');
           offscreen.width = Math.ceil(cw + pad * 2);
           offscreen.height = Math.ceil(ch + pad * 2);
           const octx = offscreen.getContext('2d')!;
-          octx.filter = 'blur(22px)';
-          const numPuffs = 10 + Math.floor(Math.random() * 7);
+          const numPuffs = 9 + Math.floor(Math.random() * 6);
           const hw = cw / 2;
           for (let i = 0; i < numPuffs; i++) {
-            const ox = pad + cw / 2 + (Math.random() - 0.5) * cw * 0.88;
-            const oy = pad + ch / 2 + (Math.random() - 0.5) * ch * 0.75;
-            const r  = hw * (0.28 + Math.random() * 0.32);
-            const a  = 0.45 + Math.random() * 0.35;
-            const dark = i < numPuffs * 0.35;
-            const grad = octx.createRadialGradient(ox, oy, 0, ox, oy, r);
+            const ox = pad + hw + (Math.random() - 0.5) * cw * 0.85;
+            const oy = pad + ch / 2 + (Math.random() - 0.5) * ch * 0.7;
+            const r  = hw * (0.3 + Math.random() * 0.35);
+            const a  = 0.55 + Math.random() * 0.3;
+            const dark = i < numPuffs * 0.3;
+            const grad = octx.createRadialGradient(ox, oy, r * 0.15, ox, oy, r);
             if (dark) {
-              grad.addColorStop(0,   `rgba(60,0,120,${a.toFixed(2)})`);
-              grad.addColorStop(0.5, `rgba(80,10,160,${(a*0.7).toFixed(2)})`);
-              grad.addColorStop(1,   'rgba(40,0,100,0)');
+              grad.addColorStop(0,   `rgba(55,0,110,${a.toFixed(2)})`);
+              grad.addColorStop(0.6, `rgba(70,5,140,${(a*0.55).toFixed(2)})`);
+              grad.addColorStop(1,   'rgba(40,0,90,0)');
             } else {
-              grad.addColorStop(0,   `rgba(150,30,240,${a.toFixed(2)})`);
-              grad.addColorStop(0.45,`rgba(120,15,210,${(a*0.6).toFixed(2)})`);
-              grad.addColorStop(1,   'rgba(80,0,170,0)');
+              grad.addColorStop(0,   `rgba(145,25,235,${a.toFixed(2)})`);
+              grad.addColorStop(0.55,`rgba(110,10,200,${(a*0.5).toFixed(2)})`);
+              grad.addColorStop(1,   'rgba(70,0,160,0)');
             }
             octx.fillStyle = grad;
             octx.beginPath();
             octx.arc(ox, oy, r, 0, Math.PI * 2);
             octx.fill();
           }
-          octx.filter = 'none';
           smokeClouds.current.push({
             x: Math.random() * (canvas.width - cw) - pad,
             y: -ch - pad,
