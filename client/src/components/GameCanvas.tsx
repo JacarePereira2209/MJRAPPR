@@ -658,6 +658,10 @@ export default function GameCanvas() {
   const kareAlarmActiveRef = useRef<boolean>(false);
   const kareAlarmAudioRef = useRef<HTMLAudioElement | null>(null);
   const kareAlarmPlayCountRef = useRef<number>(0);
+  const smokeClouds = useRef<{x:number,y:number,width:number,height:number,speed:number,active:boolean}[]>([]);
+  const kareBlasts = useRef<{x:number,y:number,width:number,height:number,active:boolean}[]>([]);
+  const lastSmokeSpawnTime = useRef<number>(0);
+  const lastKareBlastTime = useRef<number>(0);
   const kareEnemy1Ref = useRef<HTMLImageElement>(new Image());
   const kareEnemy2Ref = useRef<HTMLImageElement>(new Image());
   const kareEnemy3Ref = useRef<HTMLImageElement>(new Image());
@@ -1183,6 +1187,20 @@ export default function GameCanvas() {
     const handleShoot = (e: KeyboardEvent) => {
       if (e.code === 'KeyP' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
         setGameState(prev => prev === 'PLAYING' ? 'PAUSED' : 'PLAYING');
+        return;
+      }
+      if (e.code === 'KeyF' && gameState === 'PLAYING' && currentLevel === 'DESAJUSTADOS_KARE') {
+        const now = Date.now();
+        if (now - lastKareBlastTime.current < 500) return;
+        lastKareBlastTime.current = now;
+        const p = playerState.current;
+        kareBlasts.current.push({
+          x: p.x + p.width / 2 - 22,
+          y: p.y,
+          width: 44,
+          height: 100,
+          active: true
+        });
         return;
       }
       if (e.code === 'KeyE' && gameState === 'PLAYING') {
@@ -2694,6 +2712,62 @@ export default function GameCanvas() {
       });
       musicalNotes.current = musicalNotes.current.filter(n => n.active);
 
+      // --- Smoke Clouds (DESAJUSTADOS_KARE only) ---
+      if (currentLevel === 'DESAJUSTADOS_KARE') {
+        // Spawn a new cloud every 4-7 seconds
+        if (timestamp - lastSmokeSpawnTime.current > 4000 + Math.random() * 3000) {
+          const cw = 340 + Math.random() * 180;
+          const ch = 210 + Math.random() * 90;
+          smokeClouds.current.push({
+            x: Math.random() * (canvas.width - cw),
+            y: -ch,
+            width: cw,
+            height: ch,
+            speed: 0.55 + Math.random() * 0.35,
+            active: true
+          });
+          lastSmokeSpawnTime.current = timestamp;
+        }
+
+        // Update clouds
+        smokeClouds.current.forEach(cloud => {
+          cloud.y += cloud.speed;
+          if (cloud.y > canvas.height + 60) cloud.active = false;
+
+          // Instakill player on contact
+          if (cloud.active &&
+              cloud.x < playerState.current.x + playerState.current.width &&
+              cloud.x + cloud.width > playerState.current.x &&
+              cloud.y < playerState.current.y + playerState.current.height &&
+              cloud.y + cloud.height > playerState.current.y) {
+            cloud.active = false;
+            playSound(lifeHitSound);
+            setLives(() => { endGame(); return 0; });
+          }
+        });
+
+        // Update kare blasts (F key)
+        kareBlasts.current.forEach(blast => {
+          blast.y -= 14;
+          if (blast.y < -blast.height) blast.active = false;
+
+          // Blast destroys smoke clouds, ignores enemies
+          smokeClouds.current.forEach(cloud => {
+            if (blast.active && cloud.active &&
+                blast.x < cloud.x + cloud.width &&
+                blast.x + blast.width > cloud.x &&
+                blast.y < cloud.y + cloud.height &&
+                blast.y + blast.height > cloud.y) {
+              blast.active = false;
+              cloud.active = false;
+            }
+          });
+        });
+
+        smokeClouds.current = smokeClouds.current.filter(c => c.active);
+        kareBlasts.current = kareBlasts.current.filter(b => b.active);
+      }
+
       // Repolho Filho Fish: expiry check + shoot homing projectile every 3s
       if (repolhoActiveRef.current) {
         const nowR = Date.now();
@@ -3429,6 +3503,57 @@ export default function GameCanvas() {
         ctx.restore();
       });
 
+      // Draw Smoke Clouds (DESAJUSTADOS_KARE)
+      smokeClouds.current.forEach(cloud => {
+        ctx.save();
+        const cx = cloud.x + cloud.width / 2;
+        const cy = cloud.y + cloud.height / 2;
+        const rx = cloud.width / 2;
+        const ry = cloud.height / 2;
+        // Main large blob
+        const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+        g1.addColorStop(0, 'rgba(160, 32, 240, 0.95)');
+        g1.addColorStop(0.45, 'rgba(110, 10, 200, 0.82)');
+        g1.addColorStop(1, 'rgba(60, 0, 140, 0)');
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Secondary puff (upper-left)
+        const g2 = ctx.createRadialGradient(cx - rx * 0.35, cy - ry * 0.25, 0, cx - rx * 0.35, cy - ry * 0.25, rx * 0.65);
+        g2.addColorStop(0, 'rgba(190, 60, 255, 0.75)');
+        g2.addColorStop(1, 'rgba(100, 0, 180, 0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.ellipse(cx - rx * 0.35, cy - ry * 0.25, rx * 0.65, ry * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Tertiary puff (upper-right)
+        const g3 = ctx.createRadialGradient(cx + rx * 0.3, cy - ry * 0.2, 0, cx + rx * 0.3, cy - ry * 0.2, rx * 0.55);
+        g3.addColorStop(0, 'rgba(200, 80, 255, 0.65)');
+        g3.addColorStop(1, 'rgba(80, 0, 160, 0)');
+        ctx.fillStyle = g3;
+        ctx.beginPath();
+        ctx.ellipse(cx + rx * 0.3, cy - ry * 0.2, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Draw Kare Blasts (F key)
+      kareBlasts.current.forEach(blast => {
+        ctx.save();
+        ctx.shadowBlur = 28;
+        ctx.shadowColor = '#cc00ff';
+        const grd = ctx.createLinearGradient(blast.x + blast.width / 2, blast.y + blast.height, blast.x + blast.width / 2, blast.y);
+        grd.addColorStop(0, 'rgba(200, 100, 255, 0)');
+        grd.addColorStop(0.35, 'rgba(220, 80, 255, 0.85)');
+        grd.addColorStop(1, 'rgba(255, 255, 255, 1)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.roundRect(blast.x, blast.y, blast.width, blast.height, 12);
+        ctx.fill();
+        ctx.restore();
+      });
+
       // Draw red musical notes (Casa do Grilo level)
       musicalNotes.current.forEach(note => {
         ctx.save();
@@ -4030,6 +4155,10 @@ export default function GameCanvas() {
       hildegardParticles.current = [];
       esticaVeiaParticles.current = [];
       griloParticles.current = [];
+      smokeClouds.current = [];
+      kareBlasts.current = [];
+      lastSmokeSpawnTime.current = 0;
+      lastKareBlastTime.current = 0;
       lastSpawnTime.current = 0;
       lastTrollSpawnTime.current = 0; // Restart 90s timer
       playerState.current = { x: gameWidth / 2 - 105, y: gameHeight - 250, width: 210, height: 210, speed: 12, active: true };
