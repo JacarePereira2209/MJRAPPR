@@ -79,6 +79,7 @@ import postoEnemyImgSrc from "@assets/c6b8824b-0e4f-45f6-a476-8432e02ef549-remov
 import postoEnemyNightImgSrc from "@assets/ChatGPT_Image_29_de_abr._de_2026__23_40_02-removebg-preview_1777518598971.png";
 import postoMusicSrc from "@assets/Esqueletinho_Lucão_1777518606413.mp3";
 import kareBgImgSrc from "@assets/ChatGPT_Image_28_de_abr._de_2026,_20_42_30_1781378526747.png";
+import kareMusicSrc from "@assets/Rauanzão_Artesanal_(2)_1781379235362.mp3";
 import kareEnemy1ImgSrc from "@assets/contenttt-removebg-preview_1781378516869.png";
 import kareEnemy2ImgSrc from "@assets/content-removebg-preview_(24)_1781378516870.png";
 import kareEnemy3ImgSrc from "@assets/image-removebg-preview_(2)_1781378516871.png";
@@ -905,7 +906,7 @@ export default function GameCanvas() {
       if (currentLevel === 'ESTICA_VEIA') musicSrc = "/assets/estica_veia_music.mpeg";
       if (currentLevel === 'CASA_DO_GRILO') musicSrc = griloMusicSrc;
       if (currentLevel === 'AMOR_DE_POSTO') musicSrc = postoMusicSrc;
-      if (currentLevel === 'DESAJUSTADOS_KARE') musicSrc = griloMusicSrc;
+      if (currentLevel === 'DESAJUSTADOS_KARE') musicSrc = kareMusicSrc;
 
       const next = new Audio(musicSrc);
       next.loop = true;
