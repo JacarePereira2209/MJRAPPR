@@ -432,6 +432,9 @@ export default function GameCanvas() {
 
     if (shouldAlarm && !wasAlarm) {
       kareAlarmActiveRef.current = true;
+      // Fade out level music
+      const levelMusic = audioRef.current;
+      if (levelMusic) fadeAudio(levelMusic, 0, 800, () => { try { levelMusic.pause(); } catch {} });
       // Play alarm audio 15 times
       kareAlarmPlayCountRef.current = 0;
       const audio = new Audio(kareAlarmAudioSrc);
