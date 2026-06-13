@@ -2772,12 +2772,13 @@ export default function GameCanvas() {
           cloud.y += cloud.speed;
           if (cloud.y > canvas.height + 60) cloud.active = false;
 
-          // Instakill player on contact
+          // Instakill player on contact (hitbox inset 28% on each side)
+          const chi = cloud.width * 0.28, cvi = cloud.height * 0.28;
           if (cloud.active &&
-              cloud.x < playerState.current.x + playerState.current.width &&
-              cloud.x + cloud.width > playerState.current.x &&
-              cloud.y < playerState.current.y + playerState.current.height &&
-              cloud.y + cloud.height > playerState.current.y) {
+              cloud.x + chi < playerState.current.x + playerState.current.width &&
+              cloud.x + cloud.width - chi > playerState.current.x &&
+              cloud.y + cvi < playerState.current.y + playerState.current.height &&
+              cloud.y + cloud.height - cvi > playerState.current.y) {
             cloud.dying = true;
             cloud.dieStart = timestamp;
             playSound(lifeHitSound);
