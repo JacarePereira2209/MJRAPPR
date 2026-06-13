@@ -1538,10 +1538,10 @@ export default function GameCanvas() {
             ctx.globalAlpha = 1;
             ctx.restore();
 
-            // Red-light flash: 30% chance, triggers once per blackout when fully dark
+            // Red-light flash: 80% chance, triggers once per blackout when fully dark
             if (nightAlpha >= 1 && !postoRedFlashTriggeredRef.current) {
               postoRedFlashTriggeredRef.current = true;
-              if (Math.random() < 0.3) {
+              if (Math.random() < 0.8) {
                 postoRedFlashActiveRef.current = true;
                 // starts after a small random delay inside the blackout (2-10s in)
                 postoRedFlashStartRef.current = timestamp + 2000 + Math.random() * 8000;
