@@ -2718,14 +2718,15 @@ export default function GameCanvas() {
         if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 9000) {
           const cw = 600 + Math.random() * 300;
           const ch = 320 + Math.random() * 100;
-          const pad = 10;
+          const hw = cw / 2;
+          const maxR = Math.ceil(hw * 0.7);  // max possible puff radius
+          const pad = maxR;                   // pad must be >= maxR to prevent clipping
           // Pre-render cloud once — no blur, overlapping soft circles
           const offscreen = document.createElement('canvas');
           offscreen.width = Math.ceil(cw + pad * 2);
           offscreen.height = Math.ceil(ch + pad * 2);
           const octx = offscreen.getContext('2d')!;
           const numPuffs = 9 + Math.floor(Math.random() * 6);
-          const hw = cw / 2;
           for (let i = 0; i < numPuffs; i++) {
             const ox = pad + hw + (Math.random() - 0.5) * cw * 0.85;
             const oy = pad + ch / 2 + (Math.random() - 0.5) * ch * 0.7;
