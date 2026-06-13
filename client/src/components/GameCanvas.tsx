@@ -3366,7 +3366,14 @@ export default function GameCanvas() {
       // Draw Player
       if (assetsLoaded.current) {
         const skinFilter = SKINS.find(s => s.id === selectedSkinRef.current)?.filter ?? 'none';
-        if (skinFilter !== 'none') ctx.filter = skinFilter;
+        const kareAlarmSinePlayer = (currentLevel === 'DESAJUSTADOS_KARE' && kareAlarmActiveRef.current)
+          ? 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 1000)
+          : 0;
+        const karePlayerFilter = kareAlarmSinePlayer > 0
+          ? `sepia(${kareAlarmSinePlayer.toFixed(3)}) hue-rotate(-20deg) saturate(${(1 + kareAlarmSinePlayer * 3).toFixed(3)})`
+          : '';
+        const combinedPlayerFilter = [skinFilter !== 'none' ? skinFilter : '', karePlayerFilter].filter(Boolean).join(' ') || 'none';
+        if (combinedPlayerFilter !== 'none') ctx.filter = combinedPlayerFilter;
         ctx.drawImage(playerRef.current, playerState.current.x, playerState.current.y, playerState.current.width, playerState.current.height);
         ctx.filter = 'none';
         if (powerUpActive || explosionActive) {
@@ -3417,14 +3424,23 @@ export default function GameCanvas() {
       enemies.current.forEach(e => {
         if (assetsLoaded.current) {
           ctx.save();
-          // Apply color filter based on type (only if not Casa do Grilo)
-          if (currentLevel !== 'CASA_DO_GRILO') {
+          // Apply color filter based on type (only if not Casa do Grilo or Kare)
+          if (currentLevel !== 'CASA_DO_GRILO' && currentLevel !== 'DESAJUSTADOS_KARE') {
             if (gasolineActiveRef.current) {
                 ctx.filter = 'brightness(0.3)';
             } else {
                 if (e.type === 'BLUE') ctx.filter = 'hue-rotate(200deg) brightness(1.2)';
                 if (e.type === 'RED') ctx.filter = 'hue-rotate(340deg) brightness(1.2)';
                 if (e.type === 'PURPLE') ctx.filter = 'hue-rotate(270deg) brightness(1.2)';
+            }
+          }
+          // Kare alarm: red pulsing tint on enemies, synchronized with the background
+          if (currentLevel === 'DESAJUSTADOS_KARE') {
+            if (gasolineActiveRef.current) {
+              ctx.filter = 'brightness(0.3)';
+            } else if (kareAlarmActiveRef.current) {
+              const kareAlarmSineEnemy = 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 1000);
+              ctx.filter = `sepia(${kareAlarmSineEnemy.toFixed(3)}) hue-rotate(-20deg) saturate(${(1 + kareAlarmSineEnemy * 3).toFixed(3)})`;
             }
           }
           
