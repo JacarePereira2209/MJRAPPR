@@ -80,6 +80,7 @@ import postoEnemyNightImgSrc from "@assets/ChatGPT_Image_29_de_abr._de_2026__23_
 import postoMusicSrc from "@assets/Esqueletinho_Lucão_1777518606413.mp3";
 import kareBgImgSrc from "@assets/ChatGPT_Image_28_de_abr._de_2026,_20_42_30_1781378526747.png";
 import kareAlarmBgImgSrc from "@assets/280eea36-cd82-41c1-921e-2031b47fd829_1781380428014.png";
+import kareAlarmAudioSrc from "@assets/rush_alarm_01_wave-0-0-0_1781384164763.mp3";
 import kareMusicSrc from "@assets/Rauanzão_Artesanal_(2)_1781379235362.mp3";
 import kareEnemy1ImgSrc from "@assets/contenttt-removebg-preview_1781378516869.png";
 import kareEnemy2ImgSrc from "@assets/content-removebg-preview_(24)_1781378516870.png";
@@ -426,10 +427,34 @@ export default function GameCanvas() {
 
   // Activate Kare alarm when score >= 1500 in DESAJUSTADOS_KARE
   useEffect(() => {
-    if (currentLevel === 'DESAJUSTADOS_KARE' && gameState === 'PLAYING' && score >= 1500) {
+    const shouldAlarm = currentLevel === 'DESAJUSTADOS_KARE' && gameState === 'PLAYING' && score >= 1500;
+    const wasAlarm = kareAlarmActiveRef.current;
+
+    if (shouldAlarm && !wasAlarm) {
       kareAlarmActiveRef.current = true;
-    } else if (currentLevel !== 'DESAJUSTADOS_KARE' || gameState !== 'PLAYING') {
+      // Play alarm audio 15 times
+      kareAlarmPlayCountRef.current = 0;
+      const audio = new Audio(kareAlarmAudioSrc);
+      audio.volume = sfxMutedRef.current ? 0 : 0.7;
+      kareAlarmAudioRef.current = audio;
+      const playNext = () => {
+        kareAlarmPlayCountRef.current++;
+        if (kareAlarmPlayCountRef.current < 15 && kareAlarmAudioRef.current) {
+          const a = kareAlarmAudioRef.current;
+          a.currentTime = 0;
+          a.play().catch(() => {});
+        } else if (kareAlarmAudioRef.current) {
+          kareAlarmAudioRef.current = null;
+        }
+      };
+      audio.addEventListener('ended', playNext);
+      audio.play().catch(() => {});
+    } else if (!shouldAlarm && wasAlarm) {
       kareAlarmActiveRef.current = false;
+      if (kareAlarmAudioRef.current) {
+        try { kareAlarmAudioRef.current.pause(); } catch {}
+        kareAlarmAudioRef.current = null;
+      }
     }
   }, [score, currentLevel, gameState]);
 
@@ -628,6 +653,8 @@ export default function GameCanvas() {
   const kareBgRef = useRef<HTMLImageElement>(new Image());
   const kareAlarmBgRef = useRef<HTMLImageElement>(new Image());
   const kareAlarmActiveRef = useRef<boolean>(false);
+  const kareAlarmAudioRef = useRef<HTMLAudioElement | null>(null);
+  const kareAlarmPlayCountRef = useRef<number>(0);
   const kareEnemy1Ref = useRef<HTMLImageElement>(new Image());
   const kareEnemy2Ref = useRef<HTMLImageElement>(new Image());
   const kareEnemy3Ref = useRef<HTMLImageElement>(new Image());
