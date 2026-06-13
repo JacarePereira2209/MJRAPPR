@@ -2712,10 +2712,10 @@ export default function GameCanvas() {
       });
       musicalNotes.current = musicalNotes.current.filter(n => n.active);
 
-      // --- Smoke Clouds (DESAJUSTADOS_KARE only) ---
+      // --- Smoke Clouds (DESAJUSTADOS_KARE only, after alarm triggers) ---
       if (currentLevel === 'DESAJUSTADOS_KARE') {
-        // Spawn a new cloud every 4-7 seconds
-        if (timestamp - lastSmokeSpawnTime.current > 4000 + Math.random() * 3000) {
+        // Spawn a new cloud every 4-7 seconds, only when alarm is active
+        if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 4000 + Math.random() * 3000) {
           const cw = 340 + Math.random() * 180;
           const ch = 210 + Math.random() * 90;
           smokeClouds.current.push({
