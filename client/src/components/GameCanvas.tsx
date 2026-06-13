@@ -2720,12 +2720,12 @@ export default function GameCanvas() {
           const ch = 320 + Math.random() * 100;
           const numPuffs = 5 + Math.floor(Math.random() * 5);
           const puffs = Array.from({length: numPuffs}, () => ({
-            ox: (Math.random() - 0.5) * 1.6,
-            oy: (Math.random() - 0.5) * 1.2,
-            rx: 0.35 + Math.random() * 0.55,
-            ry: 0.30 + Math.random() * 0.50,
-            rot: (Math.random() - 0.5) * 0.6,
-            a: 0.55 + Math.random() * 0.4,
+            ox: (Math.random() - 0.5) * 1.0,
+            oy: (Math.random() - 0.5) * 0.8,
+            rx: 0.42 + Math.random() * 0.45,
+            ry: 0.38 + Math.random() * 0.42,
+            rot: (Math.random() - 0.5) * 0.5,
+            a: 0.78 + Math.random() * 0.22,
             r: 100 + Math.floor(Math.random() * 80),
             g: 0 + Math.floor(Math.random() * 30),
             b: 160 + Math.floor(Math.random() * 95),
@@ -3527,13 +3527,16 @@ export default function GameCanvas() {
           const py = cy + p.oy * ry;
           const prx = p.rx * rx;
           const pry = p.ry * ry;
-          const grad = ctx.createRadialGradient(px, py, 0, px, py, Math.max(prx, pry));
-          grad.addColorStop(0, `rgba(${p.r}, ${p.g}, ${p.b}, ${p.a.toFixed(2)})`);
-          grad.addColorStop(0.5, `rgba(${Math.max(0,p.r-30)}, ${p.g}, ${Math.min(255,p.b+20)}, ${(p.a * 0.6).toFixed(2)})`);
-          grad.addColorStop(1, `rgba(${Math.max(0,p.r-50)}, 0, ${p.b}, 0)`);
+          // Gradient radius must cover the full ellipse even when rotated
+          const gradR = Math.max(prx, pry) * 1.6;
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(p.rot);
+          // Create gradient in local (translated) space so it always covers the ellipse
+          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, gradR);
+          grad.addColorStop(0,   `rgba(${p.r}, ${p.g}, ${p.b}, ${p.a.toFixed(2)})`);
+          grad.addColorStop(0.55, `rgba(${Math.max(0,p.r-20)}, ${p.g}, ${Math.min(255,p.b+15)}, ${(p.a * 0.65).toFixed(2)})`);
+          grad.addColorStop(1,   `rgba(${Math.max(0,p.r-50)}, 0, ${p.b}, 0.05)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.ellipse(0, 0, prx, pry, 0, 0, Math.PI * 2);
