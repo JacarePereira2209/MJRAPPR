@@ -79,6 +79,7 @@ import postoEnemyImgSrc from "@assets/c6b8824b-0e4f-45f6-a476-8432e02ef549-remov
 import postoEnemyNightImgSrc from "@assets/ChatGPT_Image_29_de_abr._de_2026__23_40_02-removebg-preview_1777518598971.png";
 import postoMusicSrc from "@assets/Esqueletinho_Lucão_1777518606413.mp3";
 import kareBgImgSrc from "@assets/ChatGPT_Image_28_de_abr._de_2026,_20_42_30_1781378526747.png";
+import kareAlarmBgImgSrc from "@assets/eaca91d8-83d4-42f5-b1d2-c21344f459de_1781380120211.png";
 import kareMusicSrc from "@assets/Rauanzão_Artesanal_(2)_1781379235362.mp3";
 import kareEnemy1ImgSrc from "@assets/contenttt-removebg-preview_1781378516869.png";
 import kareEnemy2ImgSrc from "@assets/content-removebg-preview_(24)_1781378516870.png";
@@ -423,6 +424,15 @@ export default function GameCanvas() {
     gasolineActiveRef.current = gasolineActive;
   }, [gasolineActive]);
 
+  // Activate Kare alarm when score >= 1500 in DESAJUSTADOS_KARE
+  useEffect(() => {
+    if (currentLevel === 'DESAJUSTADOS_KARE' && gameState === 'PLAYING' && score >= 1500) {
+      kareAlarmActiveRef.current = true;
+    } else if (currentLevel !== 'DESAJUSTADOS_KARE' || gameState !== 'PLAYING') {
+      kareAlarmActiveRef.current = false;
+    }
+  }, [score, currentLevel, gameState]);
+
   // Check if goal is reached
   useEffect(() => {
     if (gameState === 'PLAYING' && score >= goalPoints && goalPoints > 0 && !goalReachedRef.current) {
@@ -616,6 +626,8 @@ export default function GameCanvas() {
   const postoEnemyRef = useRef<HTMLImageElement>(new Image());
   const postoEnemyNightRef = useRef<HTMLImageElement>(new Image());
   const kareBgRef = useRef<HTMLImageElement>(new Image());
+  const kareAlarmBgRef = useRef<HTMLImageElement>(new Image());
+  const kareAlarmActiveRef = useRef<boolean>(false);
   const kareEnemy1Ref = useRef<HTMLImageElement>(new Image());
   const kareEnemy2Ref = useRef<HTMLImageElement>(new Image());
   const kareEnemy3Ref = useRef<HTMLImageElement>(new Image());
@@ -931,7 +943,7 @@ export default function GameCanvas() {
     number6BoostRef.current.src = number6BoostImgSrc;
 
     let loadedCount = 0;
-    const totalAssets = 27 + 1 + 18 + 1 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1 + 4; // +4 for kare assets
+    const totalAssets = 27 + 1 + 18 + 1 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1 + 4 + 1; // +4 kare assets +1 kare alarm bg
 
     const onLoad = () => {
       loadedCount++;
@@ -998,6 +1010,8 @@ export default function GameCanvas() {
     postoEnemyNightRef.current.onload = onLoad;
     kareBgRef.current.src = kareBgImgSrc;
     kareBgRef.current.onload = onLoad;
+    kareAlarmBgRef.current.src = kareAlarmBgImgSrc;
+    kareAlarmBgRef.current.onload = onLoad;
     kareEnemy1Ref.current.src = kareEnemy1ImgSrc;
     kareEnemy1Ref.current.onload = onLoad;
     kareEnemy2Ref.current.src = kareEnemy2ImgSrc;
@@ -1604,6 +1618,15 @@ export default function GameCanvas() {
           postoNextNightTimeRef.current = -1;
           postoNightCooldownEndRef.current = 0;
           ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        }
+
+        // Kare alarm flash: pulse the red-alert background on top when score >= 1500
+        if (currentLevel === 'DESAJUSTADOS_KARE' && kareAlarmActiveRef.current) {
+          const alpha = 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 500);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(kareAlarmBgRef.current, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
         }
 
         // Draw Donkey in Paraíba (Background layer)
