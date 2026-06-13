@@ -78,6 +78,10 @@ import postoRedFlashAudioSrc from "@assets/0612_1781312750051.MP3";
 import postoEnemyImgSrc from "@assets/c6b8824b-0e4f-45f6-a476-8432e02ef549-removebg-preview_1777518598970.png";
 import postoEnemyNightImgSrc from "@assets/ChatGPT_Image_29_de_abr._de_2026__23_40_02-removebg-preview_1777518598971.png";
 import postoMusicSrc from "@assets/Esqueletinho_Lucão_1777518606413.mp3";
+import kareBgImgSrc from "@assets/ChatGPT_Image_28_de_abr._de_2026,_20_42_30_1781378526747.png";
+import kareEnemy1ImgSrc from "@assets/contenttt-removebg-preview_1781378516869.png";
+import kareEnemy2ImgSrc from "@assets/content-removebg-preview_(24)_1781378516870.png";
+import kareEnemy3ImgSrc from "@assets/image-removebg-preview_(2)_1781378516871.png";
 import canoSoundSrc from "@assets/fart-with-reverb_1769740335412.mp3";
 import energyCollectSoundSrc from "@assets/sabor-energetico_wa8hCOk_(mp3cut.net)_1769740647132.mp3";
 import breadCollectSoundSrc from "@assets/lula-a-gente-gosta-de-pao-com-mortadela_(mp3cut.net)_1769740860787.mp3";
@@ -138,7 +142,7 @@ import bossCutsceneVideoSrc from "@assets/0421(1)_1777130421793.mp4";
 import bossCutsceneMusicSrc from "@assets/Burrones_emo-_2_-_2__1777131138342.mp3";
 
 type GameState = 'INTRO' | 'MENU' | 'MAP' | 'WORLD2_PREVIEW' | 'PLAYING' | 'PAUSED' | 'GAMEOVER' | 'BOSS_FIGHT' | 'BOSS_LOADING' | 'BOSS_CUTSCENE' | 'BOSS_EXIT_LOADING' | 'BOSS_VICTORY_BLACK1' | 'BOSS_VICTORY_VIDEO' | 'BOSS_VICTORY_BLACK2' | 'BOSS_VICTORY_LOADING';
-type Level = 'PARA' | 'PARAIBA' | 'HILDEGARD' | 'ESTICA_VEIA' | 'CASA_DO_GRILO' | 'AMOR_DE_POSTO';
+type Level = 'PARA' | 'PARAIBA' | 'HILDEGARD' | 'ESTICA_VEIA' | 'CASA_DO_GRILO' | 'AMOR_DE_POSTO' | 'DESAJUSTADOS_KARE';
 
 const LEVEL_ORDER: Level[] = ['PARA', 'PARAIBA', 'HILDEGARD', 'ESTICA_VEIA', 'CASA_DO_GRILO'];
 
@@ -149,6 +153,7 @@ const LEVEL_GOALS: Record<Level, number> = {
   CASA_DO_GRILO: 3500,
   ESTICA_VEIA: 4500,
   AMOR_DE_POSTO: 2500,
+  DESAJUSTADOS_KARE: 3000,
 };
 
 const LEVEL_NEXT: Partial<Record<Level, Level>> = {
@@ -165,6 +170,7 @@ const LEVEL_LABELS: Record<Level, string> = {
   ESTICA_VEIA: 'ESTICA VÉIA',
   CASA_DO_GRILO: 'CASA DO GRILO',
   AMOR_DE_POSTO: 'AMOR DE POSTO',
+  DESAJUSTADOS_KARE: 'DESAJUSTADOS KARE',
 };
 
 const PROGRESS_STORAGE_KEY = 'sotoboss_progress_v1';
@@ -608,6 +614,10 @@ export default function GameCanvas() {
   const postoRedFlashAudioPlayedRef = useRef<boolean>(false); // so we play only once per flash
   const postoEnemyRef = useRef<HTMLImageElement>(new Image());
   const postoEnemyNightRef = useRef<HTMLImageElement>(new Image());
+  const kareBgRef = useRef<HTMLImageElement>(new Image());
+  const kareEnemy1Ref = useRef<HTMLImageElement>(new Image());
+  const kareEnemy2Ref = useRef<HTMLImageElement>(new Image());
+  const kareEnemy3Ref = useRef<HTMLImageElement>(new Image());
   const menuBgRef = useRef<HTMLImageElement>(new Image());
   const playBtnRef = useRef<HTMLImageElement>(new Image());
   const titleRef = useRef<HTMLImageElement>(new Image());
@@ -895,6 +905,7 @@ export default function GameCanvas() {
       if (currentLevel === 'ESTICA_VEIA') musicSrc = "/assets/estica_veia_music.mpeg";
       if (currentLevel === 'CASA_DO_GRILO') musicSrc = griloMusicSrc;
       if (currentLevel === 'AMOR_DE_POSTO') musicSrc = postoMusicSrc;
+      if (currentLevel === 'DESAJUSTADOS_KARE') musicSrc = griloMusicSrc;
 
       const next = new Audio(musicSrc);
       next.loop = true;
@@ -919,7 +930,7 @@ export default function GameCanvas() {
     number6BoostRef.current.src = number6BoostImgSrc;
 
     let loadedCount = 0;
-    const totalAssets = 27 + 1 + 18 + 1 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1; // +1 for postoNightBg2
+    const totalAssets = 27 + 1 + 18 + 1 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1 + 4; // +4 for kare assets
 
     const onLoad = () => {
       loadedCount++;
@@ -984,6 +995,14 @@ export default function GameCanvas() {
     postoEnemyRef.current.onload = onLoad;
     postoEnemyNightRef.current.src = postoEnemyNightImgSrc;
     postoEnemyNightRef.current.onload = onLoad;
+    kareBgRef.current.src = kareBgImgSrc;
+    kareBgRef.current.onload = onLoad;
+    kareEnemy1Ref.current.src = kareEnemy1ImgSrc;
+    kareEnemy1Ref.current.onload = onLoad;
+    kareEnemy2Ref.current.src = kareEnemy2ImgSrc;
+    kareEnemy2Ref.current.onload = onLoad;
+    kareEnemy3Ref.current.src = kareEnemy3ImgSrc;
+    kareEnemy3Ref.current.onload = onLoad;
     esticaVeiaEnemyNightRef.current.src = esticaVeiaEnemyNightImgSrc;
     esticaVeiaEnemyNightRef.current.onload = onLoad;
     esticaVeiaCharNightRef.current.src = esticaVeiaCharNightImgSrc;
@@ -1415,6 +1434,7 @@ export default function GameCanvas() {
         if (currentLevel === 'ESTICA_VEIA') bgImg = esticaVeiaBgRef.current;
         if (currentLevel === 'CASA_DO_GRILO') bgImg = griloBgRef.current;
         if (currentLevel === 'AMOR_DE_POSTO') bgImg = postoBgRef.current;
+        if (currentLevel === 'DESAJUSTADOS_KARE') bgImg = kareBgRef.current;
 
         if (currentLevel === 'PARA') {
           if (paraStartTimeRef.current === 0) paraStartTimeRef.current = timestamp;
@@ -3386,6 +3406,7 @@ export default function GameCanvas() {
           
           // Decisions for drawing
         const isGrilo = currentLevel === 'CASA_DO_GRILO';
+        const isKare = currentLevel === 'DESAJUSTADOS_KARE';
         const isParaiba = currentLevel === 'PARAIBA';
         const isHildegard = currentLevel === 'HILDEGARD';
         const isEsticaVeia = currentLevel === 'ESTICA_VEIA';
@@ -3413,6 +3434,13 @@ export default function GameCanvas() {
                if (e.type === 'NORMAL') eImg = griloNormalRef.current;
              }
 
+             if (isKare) {
+               eImg = kareEnemy1Ref.current;
+               if (e.type === 'BLUE') eImg = kareEnemy2Ref.current;
+               if (e.type === 'RED') eImg = kareEnemy2Ref.current;
+               if (e.type === 'PURPLE') eImg = kareEnemy3Ref.current;
+             }
+
              ctx.drawImage(eImg, 0, 0, scaledWidth, scaledHeight);
           } else {
              let eImg = enemyRef.current;
@@ -3426,6 +3454,13 @@ export default function GameCanvas() {
                if (e.type === 'BLUE') eImg = griloBlueRef.current;
                if (e.type === 'RED') eImg = griloRedRef.current;
                if (e.type === 'PURPLE') eImg = griloYellowRef.current;
+             }
+
+             if (isKare) {
+               eImg = kareEnemy1Ref.current;
+               if (e.type === 'BLUE') eImg = kareEnemy2Ref.current;
+               if (e.type === 'RED') eImg = kareEnemy2Ref.current;
+               if (e.type === 'PURPLE') eImg = kareEnemy3Ref.current;
              }
 
              ctx.drawImage(eImg, e.x - offsetX, e.y - offsetY, scaledWidth, scaledHeight);
@@ -4651,11 +4686,13 @@ export default function GameCanvas() {
             {/* Desajustados Kare - top right */}
             <div className="absolute top-[28%] right-[14%] flex flex-col items-center gap-2">
               <button
-                disabled
+                onClick={() => startLevelWithGoal('DESAJUSTADOS_KARE', LEVEL_GOALS['DESAJUSTADOS_KARE'])}
                 data-testid="button-world2-kare"
-                className="font-display text-3xl px-10 py-7 rounded-full border-4 uppercase tracking-widest bg-purple-700 text-white border-purple-950 opacity-90 cursor-not-allowed shadow-[0_8px_0_rgb(59,7,100),0_0_30px_rgba(168,85,247,0.5)]"
+                onMouseEnter={() => setHoveredLevel('DESAJUSTADOS_KARE')}
+                onMouseLeave={() => setHoveredLevel(null)}
+                className="font-display text-3xl px-10 py-7 rounded-full border-4 uppercase tracking-widest bg-purple-600 hover:bg-purple-500 text-white border-purple-950 shadow-[0_8px_0_rgb(59,7,100),0_0_30px_rgba(168,85,247,0.6)] hover:shadow-[0_4px_0_rgb(59,7,100),0_0_50px_rgba(168,85,247,0.9)] hover:translate-y-[4px] transition-all duration-150"
               >
-                🔒 DESAJUSTADOS KARE
+                DESAJUSTADOS KARE
               </button>
             </div>
 
