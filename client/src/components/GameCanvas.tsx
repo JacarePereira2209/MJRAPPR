@@ -658,7 +658,7 @@ export default function GameCanvas() {
   const kareAlarmActiveRef = useRef<boolean>(false);
   const kareAlarmAudioRef = useRef<HTMLAudioElement | null>(null);
   const kareAlarmPlayCountRef = useRef<number>(0);
-  const smokeClouds = useRef<{x:number,y:number,width:number,height:number,speed:number,active:boolean}[]>([]);
+  const smokeClouds = useRef<{x:number,y:number,width:number,height:number,speed:number,active:boolean,puffs:{ox:number,oy:number,rx:number,ry:number,rot:number,a:number,r:number,g:number,b:number}[]}[]>([]);
   const kareBlasts = useRef<{x:number,y:number,width:number,height:number,active:boolean}[]>([]);
   const lastSmokeSpawnTime = useRef<number>(0);
   const lastKareBlastTime = useRef<number>(0);
@@ -2718,13 +2718,26 @@ export default function GameCanvas() {
         if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 9000) {
           const cw = 600 + Math.random() * 300;
           const ch = 320 + Math.random() * 100;
+          const numPuffs = 5 + Math.floor(Math.random() * 5);
+          const puffs = Array.from({length: numPuffs}, () => ({
+            ox: (Math.random() - 0.5) * 1.6,
+            oy: (Math.random() - 0.5) * 1.2,
+            rx: 0.35 + Math.random() * 0.55,
+            ry: 0.30 + Math.random() * 0.50,
+            rot: (Math.random() - 0.5) * 0.6,
+            a: 0.55 + Math.random() * 0.4,
+            r: 100 + Math.floor(Math.random() * 80),
+            g: 0 + Math.floor(Math.random() * 30),
+            b: 160 + Math.floor(Math.random() * 95),
+          }));
           smokeClouds.current.push({
             x: Math.random() * (canvas.width - cw),
             y: -ch,
             width: cw,
             height: ch,
             speed: 2.5 + Math.random() * 1.2,
-            active: true
+            active: true,
+            puffs,
           });
           lastSmokeSpawnTime.current = timestamp;
         }
@@ -3505,37 +3518,28 @@ export default function GameCanvas() {
 
       // Draw Smoke Clouds (DESAJUSTADOS_KARE)
       smokeClouds.current.forEach(cloud => {
-        ctx.save();
         const cx = cloud.x + cloud.width / 2;
         const cy = cloud.y + cloud.height / 2;
         const rx = cloud.width / 2;
         const ry = cloud.height / 2;
-        // Main large blob
-        const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
-        g1.addColorStop(0, 'rgba(160, 32, 240, 0.95)');
-        g1.addColorStop(0.45, 'rgba(110, 10, 200, 0.82)');
-        g1.addColorStop(1, 'rgba(60, 0, 140, 0)');
-        ctx.fillStyle = g1;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Secondary puff (upper-left)
-        const g2 = ctx.createRadialGradient(cx - rx * 0.35, cy - ry * 0.25, 0, cx - rx * 0.35, cy - ry * 0.25, rx * 0.65);
-        g2.addColorStop(0, 'rgba(190, 60, 255, 0.75)');
-        g2.addColorStop(1, 'rgba(100, 0, 180, 0)');
-        ctx.fillStyle = g2;
-        ctx.beginPath();
-        ctx.ellipse(cx - rx * 0.35, cy - ry * 0.25, rx * 0.65, ry * 0.65, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Tertiary puff (upper-right)
-        const g3 = ctx.createRadialGradient(cx + rx * 0.3, cy - ry * 0.2, 0, cx + rx * 0.3, cy - ry * 0.2, rx * 0.55);
-        g3.addColorStop(0, 'rgba(200, 80, 255, 0.65)');
-        g3.addColorStop(1, 'rgba(80, 0, 160, 0)');
-        ctx.fillStyle = g3;
-        ctx.beginPath();
-        ctx.ellipse(cx + rx * 0.3, cy - ry * 0.2, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        cloud.puffs.forEach(p => {
+          const px = cx + p.ox * rx;
+          const py = cy + p.oy * ry;
+          const prx = p.rx * rx;
+          const pry = p.ry * ry;
+          const grad = ctx.createRadialGradient(px, py, 0, px, py, Math.max(prx, pry));
+          grad.addColorStop(0, `rgba(${p.r}, ${p.g}, ${p.b}, ${p.a.toFixed(2)})`);
+          grad.addColorStop(0.5, `rgba(${Math.max(0,p.r-30)}, ${p.g}, ${Math.min(255,p.b+20)}, ${(p.a * 0.6).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${Math.max(0,p.r-50)}, 0, ${p.b}, 0)`);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, prx, pry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
       });
 
       // Draw Kare Blasts (F key)
