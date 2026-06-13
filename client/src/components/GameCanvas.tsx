@@ -79,7 +79,7 @@ import postoEnemyImgSrc from "@assets/c6b8824b-0e4f-45f6-a476-8432e02ef549-remov
 import postoEnemyNightImgSrc from "@assets/ChatGPT_Image_29_de_abr._de_2026__23_40_02-removebg-preview_1777518598971.png";
 import postoMusicSrc from "@assets/Esqueletinho_Lucão_1777518606413.mp3";
 import kareBgImgSrc from "@assets/ChatGPT_Image_28_de_abr._de_2026,_20_42_30_1781378526747.png";
-import kareAlarmBgImgSrc from "@assets/eaca91d8-83d4-42f5-b1d2-c21344f459de_1781380120211.png";
+import kareAlarmBgImgSrc from "@assets/280eea36-cd82-41c1-921e-2031b47fd829_1781380428014.png";
 import kareMusicSrc from "@assets/Rauanzão_Artesanal_(2)_1781379235362.mp3";
 import kareEnemy1ImgSrc from "@assets/contenttt-removebg-preview_1781378516869.png";
 import kareEnemy2ImgSrc from "@assets/content-removebg-preview_(24)_1781378516870.png";
@@ -1622,7 +1622,7 @@ export default function GameCanvas() {
 
         // Kare alarm flash: pulse the red-alert background on top when score >= 1500
         if (currentLevel === 'DESAJUSTADOS_KARE' && kareAlarmActiveRef.current) {
-          const alpha = 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 500);
+          const alpha = 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 1000);
           ctx.save();
           ctx.globalAlpha = alpha;
           ctx.drawImage(kareAlarmBgRef.current, 0, 0, canvas.width, canvas.height);
