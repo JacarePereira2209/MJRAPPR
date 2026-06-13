@@ -2718,7 +2718,7 @@ export default function GameCanvas() {
         if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 9000) {
           const cw = 600 + Math.random() * 300;
           const ch = 320 + Math.random() * 100;
-          const pad = 40;
+          const pad = 80;
           // Pre-render cloud once into an offscreen canvas
           const offscreen = document.createElement('canvas');
           offscreen.width = Math.ceil(cw + pad * 2);
