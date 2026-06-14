@@ -78,13 +78,6 @@ import postoRedFlashAudioSrc from "@assets/0612_1781312750051.MP3";
 import postoEnemyImgSrc from "@assets/c6b8824b-0e4f-45f6-a476-8432e02ef549-removebg-preview_1777518598970.png";
 import postoEnemyNightImgSrc from "@assets/ChatGPT_Image_29_de_abr._de_2026__23_40_02-removebg-preview_1777518598971.png";
 import postoMusicSrc from "@assets/Esqueletinho_Lucão_1777518606413.mp3";
-import kareBgImgSrc from "@assets/ChatGPT_Image_28_de_abr._de_2026,_20_42_30_1781378526747.png";
-import kareAlarmBgImgSrc from "@assets/280eea36-cd82-41c1-921e-2031b47fd829_1781380428014.png";
-import kareAlarmAudioSrc from "@assets/rush_alarm_01_wave-0-0-0_1781384164763.mp3";
-import kareMusicSrc from "@assets/Rauanzão_Artesanal_(2)_1781379235362.mp3";
-import kareEnemy1ImgSrc from "@assets/contenttt-removebg-preview_1781378516869.png";
-import kareEnemy2ImgSrc from "@assets/content-removebg-preview_(24)_1781378516870.png";
-import kareEnemy3ImgSrc from "@assets/image-removebg-preview_(2)_1781378516871.png";
 import canoSoundSrc from "@assets/fart-with-reverb_1769740335412.mp3";
 import energyCollectSoundSrc from "@assets/sabor-energetico_wa8hCOk_(mp3cut.net)_1769740647132.mp3";
 import breadCollectSoundSrc from "@assets/lula-a-gente-gosta-de-pao-com-mortadela_(mp3cut.net)_1769740860787.mp3";
@@ -145,7 +138,7 @@ import bossCutsceneVideoSrc from "@assets/0421(1)_1777130421793.mp4";
 import bossCutsceneMusicSrc from "@assets/Burrones_emo-_2_-_2__1777131138342.mp3";
 
 type GameState = 'INTRO' | 'MENU' | 'MAP' | 'WORLD2_PREVIEW' | 'PLAYING' | 'PAUSED' | 'GAMEOVER' | 'BOSS_FIGHT' | 'BOSS_LOADING' | 'BOSS_CUTSCENE' | 'BOSS_EXIT_LOADING' | 'BOSS_VICTORY_BLACK1' | 'BOSS_VICTORY_VIDEO' | 'BOSS_VICTORY_BLACK2' | 'BOSS_VICTORY_LOADING';
-type Level = 'PARA' | 'PARAIBA' | 'HILDEGARD' | 'ESTICA_VEIA' | 'CASA_DO_GRILO' | 'AMOR_DE_POSTO' | 'DESAJUSTADOS_KARE';
+type Level = 'PARA' | 'PARAIBA' | 'HILDEGARD' | 'ESTICA_VEIA' | 'CASA_DO_GRILO' | 'AMOR_DE_POSTO';
 
 const LEVEL_ORDER: Level[] = ['PARA', 'PARAIBA', 'HILDEGARD', 'ESTICA_VEIA', 'CASA_DO_GRILO'];
 
@@ -156,7 +149,6 @@ const LEVEL_GOALS: Record<Level, number> = {
   CASA_DO_GRILO: 3500,
   ESTICA_VEIA: 4500,
   AMOR_DE_POSTO: 2500,
-  DESAJUSTADOS_KARE: 3000,
 };
 
 const LEVEL_NEXT: Partial<Record<Level, Level>> = {
@@ -173,7 +165,6 @@ const LEVEL_LABELS: Record<Level, string> = {
   ESTICA_VEIA: 'ESTICA VÉIA',
   CASA_DO_GRILO: 'CASA DO GRILO',
   AMOR_DE_POSTO: 'AMOR DE POSTO',
-  DESAJUSTADOS_KARE: 'DESAJUSTADOS KARE',
 };
 
 const PROGRESS_STORAGE_KEY = 'sotoboss_progress_v1';
@@ -425,42 +416,6 @@ export default function GameCanvas() {
     gasolineActiveRef.current = gasolineActive;
   }, [gasolineActive]);
 
-  // Activate Kare alarm when score >= 1500 in DESAJUSTADOS_KARE
-  useEffect(() => {
-    const shouldAlarm = currentLevel === 'DESAJUSTADOS_KARE' && gameState === 'PLAYING' && score >= 1500;
-    const wasAlarm = kareAlarmActiveRef.current;
-
-    if (shouldAlarm && !wasAlarm) {
-      kareAlarmActiveRef.current = true;
-      // Fade out level music
-      const levelMusic = audioRef.current;
-      if (levelMusic) fadeAudio(levelMusic, 0, 800, () => { try { levelMusic.pause(); } catch {} });
-      // Play alarm audio 15 times
-      kareAlarmPlayCountRef.current = 0;
-      const audio = new Audio(kareAlarmAudioSrc);
-      audio.volume = sfxMutedRef.current ? 0 : 0.7;
-      kareAlarmAudioRef.current = audio;
-      const playNext = () => {
-        kareAlarmPlayCountRef.current++;
-        if (kareAlarmPlayCountRef.current < 15 && kareAlarmAudioRef.current) {
-          const a = kareAlarmAudioRef.current;
-          a.currentTime = 0;
-          a.play().catch(() => {});
-        } else if (kareAlarmAudioRef.current) {
-          kareAlarmAudioRef.current = null;
-        }
-      };
-      audio.addEventListener('ended', playNext);
-      audio.play().catch(() => {});
-    } else if (!shouldAlarm && wasAlarm) {
-      kareAlarmActiveRef.current = false;
-      if (kareAlarmAudioRef.current) {
-        try { kareAlarmAudioRef.current.pause(); } catch {}
-        kareAlarmAudioRef.current = null;
-      }
-    }
-  }, [score, currentLevel, gameState]);
-
   // Check if goal is reached
   useEffect(() => {
     if (gameState === 'PLAYING' && score >= goalPoints && goalPoints > 0 && !goalReachedRef.current) {
@@ -653,18 +608,6 @@ export default function GameCanvas() {
   const postoRedFlashAudioPlayedRef = useRef<boolean>(false); // so we play only once per flash
   const postoEnemyRef = useRef<HTMLImageElement>(new Image());
   const postoEnemyNightRef = useRef<HTMLImageElement>(new Image());
-  const kareBgRef = useRef<HTMLImageElement>(new Image());
-  const kareAlarmBgRef = useRef<HTMLImageElement>(new Image());
-  const kareAlarmActiveRef = useRef<boolean>(false);
-  const kareAlarmAudioRef = useRef<HTMLAudioElement | null>(null);
-  const kareAlarmPlayCountRef = useRef<number>(0);
-  const smokeClouds = useRef<{x:number,y:number,width:number,height:number,speed:number,active:boolean,dying:boolean,dieStart:number,cached:HTMLCanvasElement}[]>([]);
-  const kareBlasts = useRef<{x:number,y:number,width:number,height:number,active:boolean}[]>([]);
-  const lastSmokeSpawnTime = useRef<number>(0);
-  const lastKareBlastTime = useRef<number>(0);
-  const kareEnemy1Ref = useRef<HTMLImageElement>(new Image());
-  const kareEnemy2Ref = useRef<HTMLImageElement>(new Image());
-  const kareEnemy3Ref = useRef<HTMLImageElement>(new Image());
   const menuBgRef = useRef<HTMLImageElement>(new Image());
   const playBtnRef = useRef<HTMLImageElement>(new Image());
   const titleRef = useRef<HTMLImageElement>(new Image());
@@ -952,7 +895,6 @@ export default function GameCanvas() {
       if (currentLevel === 'ESTICA_VEIA') musicSrc = "/assets/estica_veia_music.mpeg";
       if (currentLevel === 'CASA_DO_GRILO') musicSrc = griloMusicSrc;
       if (currentLevel === 'AMOR_DE_POSTO') musicSrc = postoMusicSrc;
-      if (currentLevel === 'DESAJUSTADOS_KARE') musicSrc = kareMusicSrc;
 
       const next = new Audio(musicSrc);
       next.loop = true;
@@ -977,7 +919,7 @@ export default function GameCanvas() {
     number6BoostRef.current.src = number6BoostImgSrc;
 
     let loadedCount = 0;
-    const totalAssets = 27 + 1 + 18 + 1 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1 + 4 + 1; // +4 kare assets +1 kare alarm bg
+    const totalAssets = 27 + 1 + 18 + 1 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1; // +1 for postoNightBg2
 
     const onLoad = () => {
       loadedCount++;
@@ -1042,16 +984,6 @@ export default function GameCanvas() {
     postoEnemyRef.current.onload = onLoad;
     postoEnemyNightRef.current.src = postoEnemyNightImgSrc;
     postoEnemyNightRef.current.onload = onLoad;
-    kareBgRef.current.src = kareBgImgSrc;
-    kareBgRef.current.onload = onLoad;
-    kareAlarmBgRef.current.src = kareAlarmBgImgSrc;
-    kareAlarmBgRef.current.onload = onLoad;
-    kareEnemy1Ref.current.src = kareEnemy1ImgSrc;
-    kareEnemy1Ref.current.onload = onLoad;
-    kareEnemy2Ref.current.src = kareEnemy2ImgSrc;
-    kareEnemy2Ref.current.onload = onLoad;
-    kareEnemy3Ref.current.src = kareEnemy3ImgSrc;
-    kareEnemy3Ref.current.onload = onLoad;
     esticaVeiaEnemyNightRef.current.src = esticaVeiaEnemyNightImgSrc;
     esticaVeiaEnemyNightRef.current.onload = onLoad;
     esticaVeiaCharNightRef.current.src = esticaVeiaCharNightImgSrc;
@@ -1187,20 +1119,6 @@ export default function GameCanvas() {
     const handleShoot = (e: KeyboardEvent) => {
       if (e.code === 'KeyP' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
         setGameState(prev => prev === 'PLAYING' ? 'PAUSED' : 'PLAYING');
-        return;
-      }
-      if (e.code === 'KeyF' && gameState === 'PLAYING' && currentLevel === 'DESAJUSTADOS_KARE') {
-        const now = Date.now();
-        if (now - lastKareBlastTime.current < 500) return;
-        lastKareBlastTime.current = now;
-        const p = playerState.current;
-        kareBlasts.current.push({
-          x: p.x + p.width / 2 - 22,
-          y: p.y,
-          width: 44,
-          height: 100,
-          active: true
-        });
         return;
       }
       if (e.code === 'KeyE' && gameState === 'PLAYING') {
@@ -1497,7 +1415,6 @@ export default function GameCanvas() {
         if (currentLevel === 'ESTICA_VEIA') bgImg = esticaVeiaBgRef.current;
         if (currentLevel === 'CASA_DO_GRILO') bgImg = griloBgRef.current;
         if (currentLevel === 'AMOR_DE_POSTO') bgImg = postoBgRef.current;
-        if (currentLevel === 'DESAJUSTADOS_KARE') bgImg = kareBgRef.current;
 
         if (currentLevel === 'PARA') {
           if (paraStartTimeRef.current === 0) paraStartTimeRef.current = timestamp;
@@ -1621,10 +1538,10 @@ export default function GameCanvas() {
             ctx.globalAlpha = 1;
             ctx.restore();
 
-            // Red-light flash: 80% chance, triggers once per blackout when fully dark
+            // Red-light flash: 30% chance, triggers once per blackout when fully dark
             if (nightAlpha >= 1 && !postoRedFlashTriggeredRef.current) {
               postoRedFlashTriggeredRef.current = true;
-              if (Math.random() < 0.8) {
+              if (Math.random() < 0.3) {
                 postoRedFlashActiveRef.current = true;
                 // starts after a small random delay inside the blackout (2-10s in)
                 postoRedFlashStartRef.current = timestamp + 2000 + Math.random() * 8000;
@@ -1666,15 +1583,6 @@ export default function GameCanvas() {
           postoNextNightTimeRef.current = -1;
           postoNightCooldownEndRef.current = 0;
           ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-        }
-
-        // Kare alarm flash: pulse the red-alert background on top when score >= 1500
-        if (currentLevel === 'DESAJUSTADOS_KARE' && kareAlarmActiveRef.current) {
-          const alpha = 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 1000);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.drawImage(kareAlarmBgRef.current, 0, 0, canvas.width, canvas.height);
-          ctx.restore();
         }
 
         // Draw Donkey in Paraíba (Background layer)
@@ -2712,103 +2620,6 @@ export default function GameCanvas() {
       });
       musicalNotes.current = musicalNotes.current.filter(n => n.active);
 
-      // --- Smoke Clouds (DESAJUSTADOS_KARE only, after alarm triggers) ---
-      if (currentLevel === 'DESAJUSTADOS_KARE') {
-        // Spawn a new cloud every 4-7 seconds, only when alarm is active
-        if (kareAlarmActiveRef.current && timestamp - lastSmokeSpawnTime.current > 9000) {
-          const cw = 600 + Math.random() * 300;
-          const ch = 320 + Math.random() * 100;
-          const hw = cw / 2;
-          const maxR = Math.ceil(hw * 0.7);  // max possible puff radius
-          const pad = maxR;                   // pad must be >= maxR to prevent clipping
-          // Pre-render cloud once — no blur, overlapping soft circles
-          const offscreen = document.createElement('canvas');
-          offscreen.width = Math.ceil(cw + pad * 2);
-          offscreen.height = Math.ceil(ch + pad * 2);
-          const octx = offscreen.getContext('2d')!;
-          const numPuffs = 9 + Math.floor(Math.random() * 6);
-          for (let i = 0; i < numPuffs; i++) {
-            const ox = pad + hw + (Math.random() - 0.5) * cw * 0.85;
-            const oy = pad + ch / 2 + (Math.random() - 0.5) * ch * 0.7;
-            const r  = hw * (0.3 + Math.random() * 0.35);
-            const a  = 0.55 + Math.random() * 0.3;
-            const dark = i < numPuffs * 0.3;
-            const grad = octx.createRadialGradient(ox, oy, r * 0.15, ox, oy, r);
-            if (dark) {
-              grad.addColorStop(0,   `rgba(55,0,110,${a.toFixed(2)})`);
-              grad.addColorStop(0.6, `rgba(70,5,140,${(a*0.55).toFixed(2)})`);
-              grad.addColorStop(1,   'rgba(40,0,90,0)');
-            } else {
-              grad.addColorStop(0,   `rgba(145,25,235,${a.toFixed(2)})`);
-              grad.addColorStop(0.55,`rgba(110,10,200,${(a*0.5).toFixed(2)})`);
-              grad.addColorStop(1,   'rgba(70,0,160,0)');
-            }
-            octx.fillStyle = grad;
-            octx.beginPath();
-            octx.arc(ox, oy, r, 0, Math.PI * 2);
-            octx.fill();
-          }
-          smokeClouds.current.push({
-            x: Math.random() * (canvas.width - cw) - pad,
-            y: -ch - pad,
-            width: cw + pad * 2,
-            height: ch + pad * 2,
-            speed: 2.5 + Math.random() * 1.2,
-            active: true,
-            dying: false,
-            dieStart: 0,
-            cached: offscreen,
-          });
-          lastSmokeSpawnTime.current = timestamp;
-        }
-
-        // Update clouds
-        const FADE_MS = 420;
-        smokeClouds.current.forEach(cloud => {
-          if (cloud.dying) {
-            if (timestamp - cloud.dieStart >= FADE_MS) cloud.active = false;
-            return; // no movement or collision while fading
-          }
-          cloud.y += cloud.speed;
-          if (cloud.y > canvas.height + 60) cloud.active = false;
-
-          // Instakill player on contact (hitbox inset 28% on each side)
-          const chi = cloud.width * 0.28, cvi = cloud.height * 0.28;
-          if (cloud.active &&
-              cloud.x + chi < playerState.current.x + playerState.current.width &&
-              cloud.x + cloud.width - chi > playerState.current.x &&
-              cloud.y + cvi < playerState.current.y + playerState.current.height &&
-              cloud.y + cloud.height - cvi > playerState.current.y) {
-            cloud.dying = true;
-            cloud.dieStart = timestamp;
-            playSound(lifeHitSound);
-            setLives(() => { endGame(); return 0; });
-          }
-        });
-
-        // Update kare blasts (F key)
-        kareBlasts.current.forEach(blast => {
-          blast.y -= 14;
-          if (blast.y < -blast.height) blast.active = false;
-
-          // Blast destroys smoke clouds, ignores enemies
-          smokeClouds.current.forEach(cloud => {
-            if (blast.active && cloud.active && !cloud.dying &&
-                blast.x < cloud.x + cloud.width &&
-                blast.x + blast.width > cloud.x &&
-                blast.y < cloud.y + cloud.height &&
-                blast.y + blast.height > cloud.y) {
-              blast.active = false;
-              cloud.dying = true;
-              cloud.dieStart = timestamp;
-            }
-          });
-        });
-
-        smokeClouds.current = smokeClouds.current.filter(c => c.active);
-        kareBlasts.current = kareBlasts.current.filter(b => b.active);
-      }
-
       // Repolho Filho Fish: expiry check + shoot homing projectile every 3s
       if (repolhoActiveRef.current) {
         const nowR = Date.now();
@@ -3511,14 +3322,7 @@ export default function GameCanvas() {
       // Draw Player
       if (assetsLoaded.current) {
         const skinFilter = SKINS.find(s => s.id === selectedSkinRef.current)?.filter ?? 'none';
-        const kareAlarmSinePlayer = (currentLevel === 'DESAJUSTADOS_KARE' && kareAlarmActiveRef.current)
-          ? 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 1000)
-          : 0;
-        const karePlayerFilter = kareAlarmSinePlayer > 0
-          ? `sepia(${kareAlarmSinePlayer.toFixed(3)}) hue-rotate(-20deg) saturate(${(1 + kareAlarmSinePlayer * 3).toFixed(3)})`
-          : '';
-        const combinedPlayerFilter = [skinFilter !== 'none' ? skinFilter : '', karePlayerFilter].filter(Boolean).join(' ') || 'none';
-        if (combinedPlayerFilter !== 'none') ctx.filter = combinedPlayerFilter;
+        if (skinFilter !== 'none') ctx.filter = skinFilter;
         ctx.drawImage(playerRef.current, playerState.current.x, playerState.current.y, playerState.current.width, playerState.current.height);
         ctx.filter = 'none';
         if (powerUpActive || explosionActive) {
@@ -3541,32 +3345,6 @@ export default function GameCanvas() {
           ctx.fillStyle = plane.type === 'SLIME_PLANE' ? '#00ff00' : '#ffffff';
           ctx.fillRect(plane.x, plane.y, plane.width, plane.height);
         }
-        ctx.restore();
-      });
-
-      // Draw Smoke Clouds (DESAJUSTADOS_KARE) — pre-rendered, zero blur cost per frame
-      smokeClouds.current.forEach(cloud => {
-        if (cloud.dying) {
-          const t = Math.min(1, (timestamp - cloud.dieStart) / 420);
-          ctx.globalAlpha = 1 - t;
-        }
-        ctx.drawImage(cloud.cached, cloud.x, cloud.y);
-        if (cloud.dying) ctx.globalAlpha = 1;
-      });
-
-      // Draw Kare Blasts (F key)
-      kareBlasts.current.forEach(blast => {
-        ctx.save();
-        ctx.shadowBlur = 28;
-        ctx.shadowColor = '#cc00ff';
-        const grd = ctx.createLinearGradient(blast.x + blast.width / 2, blast.y + blast.height, blast.x + blast.width / 2, blast.y);
-        grd.addColorStop(0, 'rgba(200, 100, 255, 0)');
-        grd.addColorStop(0.35, 'rgba(220, 80, 255, 0.85)');
-        grd.addColorStop(1, 'rgba(255, 255, 255, 1)');
-        ctx.fillStyle = grd;
-        ctx.beginPath();
-        ctx.roundRect(blast.x, blast.y, blast.width, blast.height, 12);
-        ctx.fill();
         ctx.restore();
       });
 
@@ -3595,8 +3373,8 @@ export default function GameCanvas() {
       enemies.current.forEach(e => {
         if (assetsLoaded.current) {
           ctx.save();
-          // Apply color filter based on type (only if not Casa do Grilo or Kare)
-          if (currentLevel !== 'CASA_DO_GRILO' && currentLevel !== 'DESAJUSTADOS_KARE') {
+          // Apply color filter based on type (only if not Casa do Grilo)
+          if (currentLevel !== 'CASA_DO_GRILO') {
             if (gasolineActiveRef.current) {
                 ctx.filter = 'brightness(0.3)';
             } else {
@@ -3605,19 +3383,9 @@ export default function GameCanvas() {
                 if (e.type === 'PURPLE') ctx.filter = 'hue-rotate(270deg) brightness(1.2)';
             }
           }
-          // Kare alarm: red pulsing tint on enemies, synchronized with the background
-          if (currentLevel === 'DESAJUSTADOS_KARE') {
-            if (gasolineActiveRef.current) {
-              ctx.filter = 'brightness(0.3)';
-            } else if (kareAlarmActiveRef.current) {
-              const kareAlarmSineEnemy = 0.5 + 0.5 * Math.sin(timestamp * Math.PI / 1000);
-              ctx.filter = `sepia(${kareAlarmSineEnemy.toFixed(3)}) hue-rotate(-20deg) saturate(${(1 + kareAlarmSineEnemy * 3).toFixed(3)})`;
-            }
-          }
           
           // Decisions for drawing
         const isGrilo = currentLevel === 'CASA_DO_GRILO';
-        const isKare = currentLevel === 'DESAJUSTADOS_KARE';
         const isParaiba = currentLevel === 'PARAIBA';
         const isHildegard = currentLevel === 'HILDEGARD';
         const isEsticaVeia = currentLevel === 'ESTICA_VEIA';
@@ -3645,13 +3413,6 @@ export default function GameCanvas() {
                if (e.type === 'NORMAL') eImg = griloNormalRef.current;
              }
 
-             if (isKare) {
-               eImg = kareEnemy1Ref.current;
-               if (e.type === 'BLUE') eImg = kareEnemy2Ref.current;
-               if (e.type === 'RED') eImg = kareEnemy2Ref.current;
-               if (e.type === 'PURPLE') eImg = kareEnemy3Ref.current;
-             }
-
              ctx.drawImage(eImg, 0, 0, scaledWidth, scaledHeight);
           } else {
              let eImg = enemyRef.current;
@@ -3665,13 +3426,6 @@ export default function GameCanvas() {
                if (e.type === 'BLUE') eImg = griloBlueRef.current;
                if (e.type === 'RED') eImg = griloRedRef.current;
                if (e.type === 'PURPLE') eImg = griloYellowRef.current;
-             }
-
-             if (isKare) {
-               eImg = kareEnemy1Ref.current;
-               if (e.type === 'BLUE') eImg = kareEnemy2Ref.current;
-               if (e.type === 'RED') eImg = kareEnemy2Ref.current;
-               if (e.type === 'PURPLE') eImg = kareEnemy3Ref.current;
              }
 
              ctx.drawImage(eImg, e.x - offsetX, e.y - offsetY, scaledWidth, scaledHeight);
@@ -4171,10 +3925,6 @@ export default function GameCanvas() {
       hildegardParticles.current = [];
       esticaVeiaParticles.current = [];
       griloParticles.current = [];
-      smokeClouds.current = [];
-      kareBlasts.current = [];
-      lastSmokeSpawnTime.current = 0;
-      lastKareBlastTime.current = 0;
       lastSpawnTime.current = 0;
       lastTrollSpawnTime.current = 0; // Restart 90s timer
       playerState.current = { x: gameWidth / 2 - 105, y: gameHeight - 250, width: 210, height: 210, speed: 12, active: true };
@@ -4901,13 +4651,11 @@ export default function GameCanvas() {
             {/* Desajustados Kare - top right */}
             <div className="absolute top-[28%] right-[14%] flex flex-col items-center gap-2">
               <button
-                onClick={() => startLevelWithGoal('DESAJUSTADOS_KARE', LEVEL_GOALS['DESAJUSTADOS_KARE'])}
+                disabled
                 data-testid="button-world2-kare"
-                onMouseEnter={() => setHoveredLevel('DESAJUSTADOS_KARE')}
-                onMouseLeave={() => setHoveredLevel(null)}
-                className="font-display text-3xl px-10 py-7 rounded-full border-4 uppercase tracking-widest bg-purple-600 hover:bg-purple-500 text-white border-purple-950 shadow-[0_8px_0_rgb(59,7,100),0_0_30px_rgba(168,85,247,0.6)] hover:shadow-[0_4px_0_rgb(59,7,100),0_0_50px_rgba(168,85,247,0.9)] hover:translate-y-[4px] transition-all duration-150"
+                className="font-display text-3xl px-10 py-7 rounded-full border-4 uppercase tracking-widest bg-purple-700 text-white border-purple-950 opacity-90 cursor-not-allowed shadow-[0_8px_0_rgb(59,7,100),0_0_30px_rgba(168,85,247,0.5)]"
               >
-                DESAJUSTADOS KARE
+                🔒 DESAJUSTADOS KARE
               </button>
             </div>
 
